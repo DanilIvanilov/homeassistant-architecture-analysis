@@ -1,0 +1,58 @@
+@startuml d06_layers
+!include style.iuml
+skinparam rectangle {
+  BackgroundColor #E8F1FC
+  BorderColor #257DE0
+}
+top to bottom direction
+title Діаграма пакетів: шари за нестабільністю I = Ce / (Ca + Ce)
+
+package "Точка входу (I ≈ 0,9)" as L4 {
+  rectangle "bootstrap\nI = 0,94, Ce = 17" as p_boot
+}
+package "Завантаження (I = 0,06–0,2)" as L3 {
+  rectangle "setup\nI = 0,16" as p_setup
+  rectangle "loader\nI = 0,06" as p_loader
+  rectangle "config\nI = 0,20" as p_config
+}
+package "Інтеграції (1 430 з кодом)" as L2b {
+  rectangle "mqtt" as p_mqtt
+  rectangle "demo" as p_demo
+  rectangle "automation" as p_auto
+}
+package "API для інтеграцій: helpers (I = 0,01–0,05)" as L2 {
+  rectangle "entity_platform\nI = 0,009; 81 % інтеграцій" as p_ep
+  rectangle "device_registry\nI = 0,007; 63 %" as p_dr
+  rectangle "config_validation\nI = 0,007; 60 %" as p_cv
+  rectangle "event\nI = 0,022; 18 %" as p_ev
+}
+package "Фундамент (I ≈ 0)" as L1 {
+  rectangle "core\nI = 0,003; 99,7 % інтеграцій" as p_core
+  rectangle "const\nI = 0,001; 96 %" as p_const
+  rectangle "exceptions\nI = 0,001; 66 %" as p_exc
+  rectangle "config_entries\nI = 0,01; 76 %" as p_ce
+}
+
+p_boot ..> p_setup
+p_boot ..> p_loader
+p_boot ..> p_config
+p_setup ..> p_loader
+p_setup ..> p_core
+p_mqtt ..> p_ep
+p_demo ..> p_ep
+p_auto ..> p_ev
+p_mqtt ..> p_core
+p_ep ..> p_core
+p_dr ..> p_core
+p_ev ..> p_core
+p_core ..> p_const
+p_core ..> p_exc
+p_ce ..> p_core
+
+note right of L1
+  Залежності спрямовані
+  згори вниз — від нестабільних
+  модулів до стабільних
+  (принцип стабільних залежностей).
+end note
+@enduml

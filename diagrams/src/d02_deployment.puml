@@ -1,0 +1,54 @@
+@startuml d02_deployment
+!include style.iuml
+title Діаграма розгортання стенду
+
+node "Ноутбук: Windows 11" as pc {
+  node "Браузер" as br {
+    artifact "Frontend Home Assistant\n(завантажується з :8123)" as fe
+  }
+  node "Docker Desktop" as dd {
+    node "Віртуальна машина WSL 2 (Linux)" as vm {
+      node "Docker Engine" as eng {
+        frame "мережа ha-net (bridge)" as net {
+          node "<<container>>\nhomeassistant" as c_ha {
+            artifact "homeassistant/home-assistant:latest\n(2026.12.1, Python 3.14)" as img_ha
+            component "Home Assistant Core\n:8123 HTTP/WebSocket" as ha
+          }
+          node "<<container>>\nmosquitto" as c_mq {
+            artifact "eclipse-mosquitto:2" as img_mq
+            component "Mosquitto\n:1883 MQTT" as mq
+          }
+          node "<<container>>\nsensor-sim" as c_sim {
+            artifact "python:3.12-slim\n+ paho-mqtt" as img_sim
+            component "sensor_sim.py" as sim
+          }
+          node "<<container, тимчасовий>>\nloadtest" as c_lt {
+            component "loadtest.py" as lt
+          }
+        }
+      }
+    }
+  }
+  folder "C:\\Users\\User\\homeassistant" as host {
+    folder "config\\" as f_cfg {
+      file "configuration.yaml\nautomations.yaml\nscripts.yaml" as yaml
+      database "home-assistant_v2.db\n(SQLite)" as db
+    }
+    folder "simulator\\" as f_sim
+  }
+}
+
+fe <--> ha : HTTP + WebSocket\nlocalhost:8123 → 8123
+sim --> mq : MQTT, mosquitto:1883
+lt --> mq : MQTT, mosquitto:1883
+ha <--> mq : MQTT, mosquitto:1883
+c_ha ..> f_cfg : том /config
+c_sim ..> f_sim : том /app
+c_lt ..> f_sim : том /app
+
+note bottom of net
+  Контейнери знаходять один одного за іменем
+  (DNS Docker): mosquitto, homeassistant.
+  Назовні опубліковано порти 8123 і 1883.
+end note
+@enduml

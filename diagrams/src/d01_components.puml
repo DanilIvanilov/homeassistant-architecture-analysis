@@ -1,0 +1,70 @@
+@startuml d01_components
+!include style.iuml
+top to bottom direction
+skinparam nodesep 35
+skinparam ranksep 45
+title Діаграма компонентів Home Assistant (стенд курсової роботи)
+
+package "Зовнішні системи" as ext {
+  component "Frontend у браузері\n(TypeScript, Lit)" as fe
+  component "Mosquitto\n(MQTT-брокер)" as broker
+  component "sensor-sim\n(симулятор датчика)" as sim
+}
+
+package "Home Assistant Core — процес Python, один цикл подій asyncio" as ha {
+
+  package "Інтеграції (components/)" as integ {
+    component "websocket_api\n+ http" as ws
+    component "mqtt" as mqtt
+    component "automation" as auto
+    component "fan, sensor, light\n(доменні компоненти)" as dom
+    component "demo" as demo
+    component "recorder" as rec
+  }
+
+  package "helpers — стабільний API для інтеграцій" as helpers {
+    component "Entity,\nEntityPlatform,\nEntityComponent" as ent
+    component "event\n(відстеження станів\nі часу через loop.call_at)" as hev
+    component "script" as scr
+    component "device_registry,\nentity_registry" as reg
+  }
+
+  package "Ядро — core.py" as core {
+    component "EventBus\n(шина подій)" as bus
+    component "StateMachine\n(машина станів)" as sm
+    component "ServiceRegistry\n(реєстр сервісів)" as sr
+  }
+
+  package "Завантаження" as load {
+    component "bootstrap → setup → loader,\nConfigEntries" as boot
+  }
+}
+
+database "SQLite\n(історія)" as db
+database "YAML + .storage\n(конфігурація)" as cfg
+
+sim --> broker : MQTT publish
+broker <--> mqtt : MQTT, TCP 1883
+fe <--> ws : WebSocket (JSON)
+
+ws --> sr : виклик сервісу
+ws ..> bus : підписка на state_changed
+
+mqtt --> ent : MqttSensor
+demo --> ent : DemoFan
+dom --> ent
+ent --> sm : async_write_ha_state()
+sm --> bus : state_changed
+
+auto --> hev : тригер numeric_state
+hev ..> bus : слухає події
+auto --> scr : виконання дій
+scr --> sr : async_call()
+sr --> dom : fan.turn_on
+
+rec ..> bus : записує всі події
+rec --> db
+reg ..> cfg
+boot ..> cfg
+boot ..> integ : завантажує\nі налаштовує
+@enduml

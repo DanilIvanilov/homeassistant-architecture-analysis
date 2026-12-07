@@ -1,0 +1,145 @@
+@startuml d04_classes
+!include style.iuml
+skinparam classAttributeIconSize 0
+hide empty members
+title Діаграма класів ядра і сутностей (спрощено, за кодом 2026.12.1)
+
+package "homeassistant.core" {
+  class HomeAssistant {
+    +loop: AbstractEventLoop
+    +bus: EventBus
+    +states: StateMachine
+    +services: ServiceRegistry
+    +config: Config
+    +data: HassDict
+    +state: CoreState
+    +async_run()
+    +async_start()
+    +async_stop()
+    +async_create_task()
+    +async_add_executor_job()
+  }
+  class EventBus {
+    +async_fire(event_type, data, context)
+    +async_listen(event_type, listener)
+    +async_listen_once(event_type, listener)
+  }
+  class StateMachine {
+    +get(entity_id): State
+    +async_all(): list[State]
+    +async_set(entity_id, new_state, attributes)
+    +async_remove(entity_id)
+  }
+  class ServiceRegistry {
+    +async_register(domain, service, handler)
+    +async_call(domain, service, data)
+    +async_remove(domain, service)
+  }
+  class State {
+    +entity_id: str
+    +state: str
+    +attributes: ReadOnlyDict
+    +last_changed
+    +last_updated
+    +context: Context
+  }
+  class Event {
+    +event_type: str
+    +data: dict
+    +time_fired
+    +context: Context
+  }
+  class Context {
+    +id: str
+    +user_id
+    +parent_id
+  }
+  class Service
+  enum CoreState {
+    not_running
+    starting
+    running
+    stopping
+  }
+}
+
+package "homeassistant.helpers" {
+  abstract class Entity {
+    +hass: HomeAssistant
+    +entity_id: str
+    +state
+    +async_added_to_hass()
+    +async_write_ha_state()
+    +async_schedule_update_ha_state()
+  }
+  abstract class ToggleEntity {
+    +is_on
+    +async_turn_on()
+    +async_turn_off()
+  }
+  class EntityPlatform
+  class "EntityComponent[T]" as EntityComponent
+}
+
+package "homeassistant.config_entries" {
+  class ConfigEntries
+  class ConfigEntry
+}
+
+package "components.sensor / fan" {
+  class SensorEntity
+  class RestoreSensor
+  class FanEntity
+}
+
+package "components.mqtt" {
+  class MQTT <<клієнт>> {
+    +async_publish()
+    +async_subscribe()
+  }
+  class MqttEntity
+  class MqttSensor
+}
+
+package "components.demo" {
+  class BaseDemoFan
+  class DemoPercentageFan
+}
+
+HomeAssistant *-- "1" EventBus
+HomeAssistant *-- "1" StateMachine
+HomeAssistant *-- "1" ServiceRegistry
+HomeAssistant --> CoreState
+StateMachine o-- "*" State
+StateMachine --> EventBus : state_changed
+ServiceRegistry o-- "*" Service
+EventBus ..> Event : створює
+Event --> Context
+State --> Context
+
+Entity <|-- ToggleEntity
+Entity <|-- SensorEntity
+SensorEntity <|-- RestoreSensor
+ToggleEntity <|-- FanEntity
+MqttEntity <|-- MqttSensor
+RestoreSensor <|-- MqttSensor
+Entity <|-- MqttEntity
+FanEntity <|-- BaseDemoFan
+BaseDemoFan <|-- DemoPercentageFan
+
+Entity --> HomeAssistant : hass
+Entity ..> StateMachine : async_write_ha_state()\n→ async_set()
+EntityComponent o-- "*" EntityPlatform
+EntityPlatform o-- "*" Entity
+ConfigEntries o-- "*" ConfigEntry
+EntityPlatform --> ConfigEntry
+MqttEntity ..> MQTT : підписка на топіки
+
+note right of MqttEntity
+  Насправді MqttEntity успадковує
+  4 міксини: MqttAttributesMixin,
+  MqttAvailabilityMixin,
+  MqttDiscoveryUpdateMixin,
+  MqttEntityDeviceInfo (усі від Entity)
+end note
+@enduml

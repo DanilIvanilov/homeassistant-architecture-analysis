@@ -1,0 +1,173 @@
+// =====================================================================
+// Опис архітектури стенду Home Assistant мовою Acme ADL
+// (Carnegie Mellon University). Версія системи: Home Assistant 2026.12.1.
+//
+// Стиль: подієва архітектура (publish–subscribe) з мікроядром і плагінами.
+// Компоненти взаємодіють не напряму, а через коннектори: шину подій,
+// виклик сервісів, MQTT і WebSocket.
+// =====================================================================
+
+Family EventDrivenPluginFam = {
+
+    // ---------- Типи портів ----------
+    Port Type PublishEventT    = { Property eventTypes : sequence <string>; }
+    Port Type SubscribeEventT  = { Property eventTypes : sequence <string>; }
+    Port Type ProvideServiceT  = { Property services   : sequence <string>; }
+    Port Type CallServiceT     = { }
+    Port Type WriteStateT      = { }
+    Port Type MqttClientT      = { Property topics : sequence <string>; Property qos : int = 0; }
+    Port Type MqttBrokerT      = { Property tcpPort : int = 1883; }
+    Port Type WebSocketServerT = { Property tcpPort : int = 8123; }
+    Port Type WebSocketClientT = { }
+
+    // ---------- Типи компонентів ----------
+    Component Type CoreT = {
+        Property language : string = "Python 3.14";
+        Property concurrency : string = "один цикл подій asyncio";
+    }
+    Component Type IntegrationT = {
+        Property domain : string;
+        Property iotClass : string;            // local_push, local_polling, ...
+        Property setupStage : int;             // стадія bootstrap: 0, 1 або 2
+    }
+    Component Type ExternalProcessT = {
+        Property container : string;
+    }
+
+    // ---------- Типи коннекторів ----------
+    Connector Type EventBusC = {
+        Role publisher  = { }
+        Role subscriber = { }
+        Property delivery  : string = "асинхронно, в межах одного процесу";
+        Property latencyMs : float  = 0.2;     // виміряно: датчик -> тригер автоматизації
+    }
+    Connector Type ServiceCallC = {
+        Role caller   = { }
+        Role provider = { }
+        Property mechanism : string = "ServiceRegistry.async_call()";
+    }
+    Connector Type StateWriteC = {
+        Role writer  = { }
+        Role storage = { }
+        Property mechanism : string = "Entity.async_write_ha_state() -> StateMachine.async_set()";
+    }
+    Connector Type MqttC = {
+        Role client = { }
+        Role broker = { }
+        Property protocol : string = "MQTT 3.1.1/5 поверх TCP";
+    }
+    Connector Type WebSocketC = {
+        Role client = { }
+        Role server = { }
+        Property format : string = "JSON";
+    }
+}
+
+System HomeAssistantStand : EventDrivenPluginFam = {
+
+    // =================== Ядро (core.py) ===================
+    // Шина подій (клас EventBus у core.py) моделюється не компонентом,
+    // а коннектором bus типу EventBusC: вона нічого не обчислює,
+    // лише доставляє події від публікаторів до підписників.
+    Component StateMachine : CoreT = {
+        Port write     : WriteStateT;
+        Port publishes : PublishEventT = { Property eventTypes = <"state_changed", "state_reported">; }
+    }
+    Component ServiceRegistry : CoreT = {
+        Port calls    : CallServiceT;
+        Port handlers : ProvideServiceT;
+        Port publishes : PublishEventT = { Property eventTypes = <"call_service">; }
+    }
+
+    // =================== Інтеграції ===================
+    Component Mqtt : IntegrationT = {
+        Property domain = "mqtt"; Property iotClass = "local_push"; Property setupStage = 2;
+        Port broker      : MqttClientT = { Property topics = <"home/livingroom/climate", "home/loadtest/sensor">; }
+        Port writeState  : WriteStateT;          // MqttSensor
+        Port publishSvc  : ProvideServiceT = { Property services = <"mqtt.publish">; }
+    }
+    Component Demo : IntegrationT = {
+        Property domain = "demo"; Property iotClass = "calculated"; Property setupStage = 2;
+        Port writeState : WriteStateT;           // DemoPercentageFan
+    }
+    Component Fan : IntegrationT = {
+        Property domain = "fan"; Property setupStage = 2;
+        Port svc : ProvideServiceT = { Property services = <"fan.turn_on", "fan.turn_off">; }
+    }
+    Component Automation : IntegrationT = {
+        Property domain = "automation"; Property setupStage = 2;
+        Port trigger   : SubscribeEventT = { Property eventTypes = <"state_changed">; }
+        Port actions   : CallServiceT;
+        Port publishes : PublishEventT = { Property eventTypes = <"automation_triggered">; }
+    }
+    Component Recorder : IntegrationT = {
+        Property domain = "recorder"; Property setupStage = 0;
+        Port allEvents : SubscribeEventT;        // записує історію в SQLite
+    }
+    Component WebSocketApi : IntegrationT = {
+        Property domain = "websocket_api"; Property setupStage = 0;
+        Port server    : WebSocketServerT;
+        Port calls     : CallServiceT;
+        Port subscribe : SubscribeEventT = { Property eventTypes = <"state_changed">; }
+    }
+
+    // =================== Зовнішні процеси ===================
+    Component Mosquitto : ExternalProcessT = {
+        Property container = "mosquitto";
+        Port clients : MqttBrokerT;
+    }
+    Component SensorSim : ExternalProcessT = {
+        Property container = "sensor-sim";
+        Port out : MqttClientT = { Property topics = <"home/livingroom/climate">; }
+    }
+    Component Frontend : ExternalProcessT = {
+        Property container = "браузер користувача";
+        Port ws : WebSocketClientT;
+    }
+
+    // =================== Коннектори ===================
+    Connector bus      : EventBusC;
+    Connector svcCalls : ServiceCallC;
+    Connector stateW   : StateWriteC;
+    Connector mqttLink : MqttC;
+    Connector simLink  : MqttC;
+    Connector wsLink   : WebSocketC;
+
+    // =================== Приєднання (attachments) ===================
+    // шина подій: хто публікує і хто слухає
+    Attachment StateMachine.publishes   to bus.publisher;
+    Attachment ServiceRegistry.publishes to bus.publisher;
+    Attachment Automation.publishes     to bus.publisher;
+    Attachment Automation.trigger       to bus.subscriber;
+    Attachment Recorder.allEvents       to bus.subscriber;
+    Attachment WebSocketApi.subscribe   to bus.subscriber;
+
+    // запис станів сутностей
+    Attachment Mqtt.writeState  to stateW.writer;
+    Attachment Demo.writeState  to stateW.writer;
+    Attachment StateMachine.write to stateW.storage;
+
+    // виклик сервісів
+    Attachment Automation.actions  to svcCalls.caller;
+    Attachment WebSocketApi.calls  to svcCalls.caller;
+    Attachment ServiceRegistry.calls to svcCalls.provider;
+    Attachment Fan.svc             to svcCalls.provider;
+    Attachment Mqtt.publishSvc     to svcCalls.provider;
+
+    // зовнішні канали
+    Attachment Mqtt.broker      to mqttLink.client;
+    Attachment Mosquitto.clients to mqttLink.broker;
+    Attachment SensorSim.out    to simLink.client;
+    Attachment Mosquitto.clients to simLink.broker;
+    Attachment Frontend.ws      to wsLink.client;
+    Attachment WebSocketApi.server to wsLink.server;
+
+    // =================== Обмеження стилю ===================
+    // Компоненти взаємодіють лише через коннектори визначених у стилі типів:
+    // прямих викликів між інтеграціями немає, тільки шина подій,
+    // реєстр сервісів, запис стану, MQTT або WebSocket.
+    Design Invariant forall conn in self.Connectors |
+        declaresType(conn, EventBusC) or declaresType(conn, ServiceCallC) or
+        declaresType(conn, StateWriteC) or declaresType(conn, MqttC) or
+        declaresType(conn, WebSocketC);
+}

@@ -1,0 +1,45 @@
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundCorner 8
+skinparam backgroundColor #FFFFFF
+skinparam ArrowColor #444444
+skinparam ArrowFontSize 11
+skinparam ArrowFontColor #333333
+skinparam componentStyle uml2
+skinparam component {
+  BackgroundColor #E8F1FC
+  BorderColor #257DE0
+}
+skinparam package {
+  BackgroundColor #FAFAFA
+  BorderColor #999999
+}
+skinparam node {
+  BackgroundColor #F5F5F5
+  BorderColor #666666
+}
+skinparam database {
+  BackgroundColor #FFF4E0
+  BorderColor #F2A600
+}
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #257DE0
+  HeaderBackgroundColor #E8F1FC
+}
+skinparam note {
+  BackgroundColor #FFFBEA
+  BorderColor #D9C27A
+}
+skinparam sequence {
+  LifeLineBorderColor #888888
+  ParticipantBackgroundColor #E8F1FC
+  ParticipantBorderColor #257DE0
+}
+skinparam activity {
+  BackgroundColor #E8F1FC
+  BorderColor #257DE0
+  DiamondBackgroundColor #FFF4E0
+  DiamondBorderColor #F2A600
+}

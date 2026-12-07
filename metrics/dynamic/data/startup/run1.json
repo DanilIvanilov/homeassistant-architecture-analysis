@@ -1,0 +1,1 @@
+{"init_s": 3.39, "n": 136, "sum": 1.8667, "top": {"marketplace": 0.4559, "radio_browser": 0.4217, "demo": 0.3285, "logger": 0.1154, "system_log": 0.1137, "network": 0.1109, "recorder": 0.0689, "mqtt": 0.0332, "assist_satellite": 0.0237, "go2rtc": 0.0197, "bluetooth": 0.0187, "person": 0.0169, "http": 0.0102, "input_number": 0.0086, "input_datetime": 0.0085}}

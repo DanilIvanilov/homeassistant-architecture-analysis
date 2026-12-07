@@ -1,0 +1,26 @@
+simulate_overheat:
+  alias: "Симулювати перегрів (28 °C)"
+  icon: mdi:fire
+  sequence:
+    - action: mqtt.publish
+      data:
+        topic: home/livingroom/sim/override
+        payload: "28"
+
+simulate_cool:
+  alias: "Симулювати прохолоду (20 °C)"
+  icon: mdi:snowflake
+  sequence:
+    - action: mqtt.publish
+      data:
+        topic: home/livingroom/sim/override
+        payload: "20"
+
+simulate_auto:
+  alias: "Симулятор: автоматичний режим"
+  icon: mdi:sine-wave
+  sequence:
+    - action: mqtt.publish
+      data:
+        topic: home/livingroom/sim/override
+        payload: "auto"

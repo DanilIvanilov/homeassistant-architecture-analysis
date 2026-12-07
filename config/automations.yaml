@@ -1,0 +1,48 @@
+- id: climate_overheat_fan_on
+  alias: "Перегрів: увімкнути вентилятор"
+  description: "Якщо температура у вітальні перевищує поріг, увімкнути вентилятор і світло-індикатор"
+  mode: single
+  triggers:
+    - trigger: numeric_state
+      entity_id: sensor.temperatura_u_vitalni
+      above: input_number.temperature_threshold
+  conditions:
+    - condition: state
+      entity_id: input_boolean.climate_automation_enabled
+      state: "on"
+  actions:
+    - action: fan.turn_on
+      target:
+        entity_id: fan.living_room_fan
+    - action: light.turn_on
+      target:
+        entity_id: light.living_room_rgbww_lights
+      data:
+        rgb_color: [255, 60, 0]
+    - action: persistent_notification.create
+      data:
+        title: "Перегрів у вітальні"
+        message: "Температура {{ states('sensor.temperatura_u_vitalni') }} °C перевищила поріг {{ states('input_number.temperature_threshold') }} °C. Вентилятор увімкнено."
+
+- id: climate_normal_fan_off
+  alias: "Норма: вимкнути вентилятор"
+  description: "Коли температура опускається на 1 °C нижче порогу, вимкнути вентилятор (гістерезис)"
+  mode: single
+  triggers:
+    - trigger: template
+      value_template: >
+        {{ states('sensor.temperatura_u_vitalni') | float(0)
+           < states('input_number.temperature_threshold') | float(25) - 1 }}
+  conditions:
+    - condition: state
+      entity_id: input_boolean.climate_automation_enabled
+      state: "on"
+  actions:
+    - action: fan.turn_off
+      target:
+        entity_id: fan.living_room_fan
+    - action: light.turn_on
+      target:
+        entity_id: light.living_room_rgbww_lights
+      data:
+        rgb_color: [0, 120, 255]

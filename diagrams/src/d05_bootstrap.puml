@@ -1,0 +1,42 @@
+@startuml d05_bootstrap
+!include style.iuml
+title Діаграма діяльності: запуск Home Assistant (bootstrap.py)
+
+start
+:runner.run(): створити цикл подій asyncio;
+:HomeAssistant(): створити bus, states, services;
+:прочитати configuration.yaml і .storage;
+:завантажити реєстри пристроїв і сутностей;
+partition "Стадія 0 (послідовні підстадії)" {
+  :core: homeassistant, persistent_notification;
+  :logging, http deps: logger, network, system_log;
+  :labs (тайм-аут 60 с);
+  :frontend (без тайм-ауту);
+  :recorder (без тайм-ауту — можлива міграція БД);
+  :debugger, zeroconf (тайм-аут 60 с);
+}
+partition "Стадія 1 (тайм-аут 120 с)" {
+  :виявлення: bluetooth, dhcp, ssdp, usb; cloud;
+}
+partition "Стадія 2 (тайм-аут 300 с)" {
+  fork
+    :automation, script;
+  fork again
+    :demo, mqtt;
+  fork again
+    :fan, sensor, light, …;
+  fork again
+    :radio_browser\n(запит до зовнішнього сервера);
+  end fork
+  note right
+    Інтеграції стадії налаштовуються
+    паралельно в одному циклі подій;
+    стадія завершується, коли
+    готові всі. На стенді один запуск
+    тривав 31 с через radio_browser.
+  end note
+}
+:журнал: «Home Assistant initialized in X s»\n(на стенді: медіана 3,37 с);
+:CoreState = running;\nподія homeassistant_started;
+stop
+@enduml

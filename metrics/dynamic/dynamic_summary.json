@@ -1,0 +1,311 @@
+{
+ "startup": {
+  "runs": 5,
+  "integrations_loaded": 136,
+  "init_s": [
+   3.39,
+   2.88,
+   3.03,
+   30.95,
+   3.37
+  ],
+  "init_median_s": 3.37,
+  "init_mean_without_outlier_s": 3.17,
+  "init_stdev_without_outlier_s": 0.25,
+  "outlier": {
+   "run": 4,
+   "init_s": 30.95,
+   "radio_browser_s": 28.8553
+  },
+  "top_domains_median_s": {
+   "radio_browser": 0.6024,
+   "marketplace": 0.4559,
+   "recorder": 0.0709,
+   "system_log": 0.0587,
+   "logger": 0.0548,
+   "network": 0.0504,
+   "mqtt": 0.0388,
+   "homeassistant": 0.0348
+  }
+ },
+ "scenario": {
+  "cycles": 20,
+  "stages_ms": {
+   "публікація → оновлення датчика (MQTT → машина станів)": {
+    "mean": 1.75,
+    "median": 2.0,
+    "min": 1,
+    "max": 2
+   },
+   "датчик → спрацювання автоматизації (шина подій)": {
+    "mean": 0.2,
+    "median": 0.0,
+    "min": 0,
+    "max": 1
+   },
+   "автоматизація → вентилятор увімкнено (реєстр сервісів)": {
+    "mean": 1.55,
+    "median": 2.0,
+    "min": 1,
+    "max": 2
+   },
+   "усього на сервері": {
+    "mean": 3.5,
+    "median": 3.5,
+    "min": 3,
+    "max": 4
+   },
+   "до оновлення в інтерфейсі (WebSocket)": {
+    "mean": 13.85,
+    "median": 14.0,
+    "min": 11,
+    "max": 17
+   }
+  }
+ },
+ "resources": {
+  "простій": {
+   "homeassistant": {
+    "samples": 18,
+    "cpu_mean": 0.12,
+    "cpu_max": 0.67,
+    "mem_mean": 405.3,
+    "mem_max": 424.9
+   },
+   "mosquitto": {
+    "samples": 18,
+    "cpu_mean": 0.03,
+    "cpu_max": 0.04,
+    "mem_mean": 4.1,
+    "mem_max": 4.6
+   }
+  },
+  "1": {
+   "homeassistant": {
+    "samples": 28,
+    "cpu_mean": 0.23,
+    "cpu_max": 1.17,
+    "mem_mean": 405.7,
+    "mem_max": 425.0
+   },
+   "mosquitto": {
+    "samples": 28,
+    "cpu_mean": 0.04,
+    "cpu_max": 0.06,
+    "mem_mean": 4.5,
+    "mem_max": 4.8
+   }
+  },
+  "10": {
+   "homeassistant": {
+    "samples": 28,
+    "cpu_mean": 0.98,
+    "cpu_max": 5.01,
+    "mem_mean": 406.2,
+    "mem_max": 425.0
+   },
+   "mosquitto": {
+    "samples": 28,
+    "cpu_mean": 0.12,
+    "cpu_max": 0.14,
+    "mem_mean": 4.3,
+    "mem_max": 4.8
+   }
+  },
+  "50": {
+   "homeassistant": {
+    "samples": 27,
+    "cpu_mean": 3.55,
+    "cpu_max": 4.29,
+    "mem_mean": 410.0,
+    "mem_max": 424.6
+   },
+   "mosquitto": {
+    "samples": 27,
+    "cpu_mean": 0.59,
+    "cpu_max": 0.65,
+    "mem_mean": 4.4,
+    "mem_max": 4.8
+   }
+  },
+  "100": {
+   "homeassistant": {
+    "samples": 28,
+    "cpu_mean": 6.57,
+    "cpu_max": 10.19,
+    "mem_mean": 412.6,
+    "mem_max": 427.7
+   },
+   "mosquitto": {
+    "samples": 28,
+    "cpu_mean": 1.1,
+    "cpu_max": 1.28,
+    "mem_mean": 4.4,
+    "mem_max": 4.8
+   }
+  },
+  "200": {
+   "homeassistant": {
+    "samples": 28,
+    "cpu_mean": 11.39,
+    "cpu_max": 13.59,
+    "mem_mean": 417.4,
+    "mem_max": 433.8
+   },
+   "mosquitto": {
+    "samples": 28,
+    "cpu_mean": 1.93,
+    "cpu_max": 2.3,
+    "mem_mean": 4.5,
+    "mem_max": 5.0
+   }
+  },
+  "500": {
+   "homeassistant": {
+    "samples": 28,
+    "cpu_mean": 22.02,
+    "cpu_max": 30.7,
+    "mem_mean": 430.1,
+    "mem_max": 449.0
+   },
+   "mosquitto": {
+    "samples": 28,
+    "cpu_mean": 3.71,
+    "cpu_max": 4.94,
+    "mem_mean": 4.8,
+    "mem_max": 5.5
+   }
+  }
+ },
+ "memory_by_run_mib": {
+  "1": {
+   "простій": 385.9,
+   "1": 386.5,
+   "10": 387.8,
+   "50": 396.3,
+   "100": 399.6,
+   "200": 404.5,
+   "500": 417.5,
+   "після тесту": 423.5
+  },
+  "2": {
+   "простій": 424.7,
+   "1": 424.9,
+   "10": 424.6,
+   "50": 422.6,
+   "100": 425.6,
+   "200": 430.2,
+   "500": 442.7,
+   "після тесту": 446.4
+  }
+ },
+ "load_latency_ms": {
+  "1": {
+   "received": 30,
+   "unique": 30,
+   "mean": 0.82,
+   "min": 0.709,
+   "p5": 0.744,
+   "p25": 0.785,
+   "p50": 0.813,
+   "p75": 0.863,
+   "p95": 0.922,
+   "p99": 0.939,
+   "p999": 0.939,
+   "max": 0.939,
+   "over5ms": 0,
+   "sent": 30,
+   "loss_pct": 0.0
+  },
+  "10": {
+   "received": 300,
+   "unique": 300,
+   "mean": 0.807,
+   "min": 0.675,
+   "p5": 0.713,
+   "p25": 0.759,
+   "p50": 0.802,
+   "p75": 0.85,
+   "p95": 0.907,
+   "p99": 1.007,
+   "p999": 1.212,
+   "max": 1.212,
+   "over5ms": 0,
+   "sent": 300,
+   "loss_pct": 0.0
+  },
+  "50": {
+   "received": 1500,
+   "unique": 1500,
+   "mean": 0.759,
+   "min": 0.535,
+   "p5": 0.624,
+   "p25": 0.696,
+   "p50": 0.742,
+   "p75": 0.807,
+   "p95": 0.884,
+   "p99": 0.994,
+   "p999": 1.478,
+   "max": 12.03,
+   "over5ms": 1,
+   "sent": 1500,
+   "loss_pct": 0.0
+  },
+  "100": {
+   "received": 3000,
+   "unique": 3000,
+   "mean": 0.762,
+   "min": 0.505,
+   "p5": 0.565,
+   "p25": 0.651,
+   "p50": 0.702,
+   "p75": 0.764,
+   "p95": 0.874,
+   "p99": 1.023,
+   "p999": 22.609,
+   "max": 32.313,
+   "over5ms": 7,
+   "sent": 3000,
+   "loss_pct": 0.0
+  },
+  "200": {
+   "received": 6000,
+   "unique": 6000,
+   "mean": 0.708,
+   "min": 0.424,
+   "p5": 0.479,
+   "p25": 0.564,
+   "p50": 0.624,
+   "p75": 0.695,
+   "p95": 0.807,
+   "p99": 0.978,
+   "p999": 32.097,
+   "max": 43.319,
+   "over5ms": 22,
+   "sent": 6000,
+   "loss_pct": 0.0
+  },
+  "500": {
+   "received": 15000,
+   "unique": 15000,
+   "mean": 0.52,
+   "min": 0.335,
+   "p5": 0.383,
+   "p25": 0.421,
+   "p50": 0.467,
+   "p75": 0.546,
+   "p95": 0.713,
+   "p99": 0.895,
+   "p999": 8.533,
+   "max": 11.663,
+   "over5ms": 34,
+   "sent": 15000,
+   "loss_pct": 0.0
+  }
+ },
+ "cpu_cost": {
+  "pct_core_per_msg_per_s": 0.0464,
+  "cpu_ms_per_message": 0.464,
+  "est_max_msgs_per_s_one_core": 2157
+ }
+}

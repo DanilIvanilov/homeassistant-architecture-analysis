@@ -1,0 +1,44 @@
+@startuml d03_sequence
+!include style.iuml
+skinparam maxMessageSize 220
+title Діаграма послідовності: «перегрів → вентилятор»\n(час — середнє за 20 вимірювань на стенді)
+
+actor "Користувач" as u
+participant "Frontend" as fe
+participant "websocket_api" as ws
+participant "ServiceRegistry" as sr
+participant "mqtt\n(клієнт MQTT)" as mc
+participant "Mosquitto" as mq
+participant "MqttSensor\n(Температура у вітальні)" as ms
+participant "StateMachine" as sm
+participant "EventBus" as bus
+participant "automation\n(тригер numeric_state)" as au
+participant "fan +\nDemoPercentageFan" as fan
+
+u -> fe : натискає «Перегрів 28°»
+fe -> ws : call_service script.turn_on
+ws -> sr : async_call(script.simulate_overheat)
+sr -> mc : mqtt.publish(home/livingroom/sim/override, "28")
+mc -> mq : PUBLISH
+note over mq : симулятор отримує команду\nі з наступним повідомленням\nнадсилає 28 °C
+
+== Вимірювана частина (на стенді публікація напряму в home/livingroom/climate) ==
+
+mq -> mc : PUBLISH home/livingroom/climate\n{"temperature": 28, ...}
+mc -> ms : _state_message_received(msg)
+ms -> sm : async_write_ha_state() → async_set()
+sm -> bus : async_fire(state_changed)
+note right of sm : **1,75 мс** від виклику публікації
+bus -> au : слухач state_changed\n(28 > поріг 25)
+note right of bus : **0,20 мс**
+au -> bus : automation_triggered
+au -> sr : async_call(fan.turn_on)
+sr -> fan : async_turn_on()
+fan -> sm : async_write_ha_state()
+sm -> bus : state_changed (fan: on)
+note right of fan : **1,55 мс**\nусього на сервері **3,5 мс**
+bus -> ws : подія для підписника
+ws -> fe : WebSocket: новий стан
+note right of ws : **~14 мс** від виклику\nдо оновлення в інтерфейсі
+fe -> u : вентилятор «увімкнено»
+@enduml

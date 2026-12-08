@@ -3,7 +3,7 @@
 top to bottom direction
 skinparam nodesep 35
 skinparam ranksep 45
-title Діаграма компонентів Home Assistant (стенд курсової роботи)
+title Діаграма компонентів Home Assistant (конфігурація дослідного стенда)
 
 package "Зовнішні системи" as ext {
   component "Frontend у браузері\n(TypeScript, Lit)" as fe

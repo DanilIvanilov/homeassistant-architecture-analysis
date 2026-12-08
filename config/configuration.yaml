@@ -10,7 +10,7 @@ automation: !include automations.yaml
 script: !include scripts.yaml
 scene: !include scenes.yaml
 
-# ===== Курсова: аналіз архітектури Home Assistant =====
+# ===== Аналіз архітектури Home Assistant: конфігурація стенда =====
 
 # Віртуальні пристрої (лампи, датчики, клімат, вентилятори)
 demo:

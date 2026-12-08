@@ -9,7 +9,7 @@
 | Каталог | Вміст |
 |---|---|
 | `config/` | конфігурація Home Assistant: `configuration.yaml`, `automations.yaml`, `scripts.yaml` |
-| `dashboard/` | дашборд «Курсова: клімат» (експорт із Home Assistant) |
+| `dashboard/` | дашборд «Клімат-контроль» (експорт із Home Assistant) |
 | `simulator/` | `sensor_sim.py` — симулятор датчика температури й вологості (MQTT); `loadtest.py` — генератор навантаження |
 | `diagrams/` | UML-діаграми (PlantUML) і опис архітектури мовою Acme ADL: `src/`, `png/`, `svg/` |
 | `metrics/METRICS.md` | статичний аналіз: обсяг коду, цикломатична складність, індекс підтримуваності, метрики Холстеда, зв'язність модулів |
@@ -39,7 +39,7 @@ docker run -d --name sensor-sim --restart unless-stopped --network ha-net `
 
 1. Відкрити `http://localhost:8123`, створити обліковий запис.
 2. «Налаштування → Пристрої та служби → Додати інтеграцію → MQTT», брокер `mosquitto`, порт `1883`.
-3. Створити дашборд і вставити вміст `dashboard/kursova_klimat.json` у режимі редагування (необов'язково).
+3. Створити дашборд і вставити вміст `dashboard/klimat_kontrol.json` у режимі редагування (необов'язково).
 
 Кнопки «Перегрів 28°», «Прохолода 20°» і «Авто» на дашборді керують симулятором через топік `home/livingroom/sim/override`.
 
